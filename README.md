@@ -1,6 +1,6 @@
 # Drift
 
-Build a stereo listening session in the browser. Choose a preset, set a timer and mix in pink noise. Drift generates the audio locally with the Web Audio API.
+Drift is a binaural beat generator for stereo headphones. Set the pitch and the frequency difference between the left and right channels, blend in pink noise and save the mix for your next session.
 
 **React · TypeScript · Web Audio · Vite**
 
@@ -19,31 +19,28 @@ Open [the local app](http://localhost:5173). Run `npm test` for the checks and `
 
 ## Try it
 
-Connect stereo headphones, start at a low volume and choose **Play**. Open the advanced controls to adjust the carrier frequency and the difference between channels. Sessions and saved presets use browser storage. The app makes no medical claims.
+1. Put on stereo headphones, start at a low volume and choose **Relaxation**.
+2. Press **Play** and open **Advanced**. With this preset, **Carrier** is 400 Hz and **Beat** is 10 Hz. The left channel plays 400 Hz and the right plays 410 Hz.
+3. Adjust **Beat** while leaving **Carrier** in place. Turn on **Pink noise** to mix in a background layer.
+4. Name your preset and choose **Save**. Set a timer for 10, 20, 30, 45 or 60 minutes, or leave it off.
 
 ## How it works
 
-- [AudioEngine](src/audio/AudioEngine.ts) builds a single audio graph and ramps the gain when playback starts or stops.
-- [Pink noise](src/audio/pinkNoise.ts) uses independent stereo channels and blends the loop boundary.
-- [The visualizer](src/lib/visual.ts) maps the audio settings to a slow visual pulse and respects reduced motion.
+[AudioEngine](src/audio/AudioEngine.ts) routes one oscillator to each stereo channel and fades the output in and out. The [pink noise generator](src/audio/pinkNoise.ts) creates separate channels and blends the ends of the buffer so it can loop. The [visualizer](src/lib/visual.ts) follows the audio settings and respects reduced motion.
 
-The tests check stereo buffer generation at two common sample rates. Use `npm run preview` after building to inspect the production bundle. A static host should serve `index.html` for client-side routes.
+### Choosing frequencies
 
-## Audio-science choices
+The [controls](src/lib/constants.ts) allow carriers from 80 to 500 Hz and beat rates from 1 to 40 Hz. Above 30 Hz, Drift displays a warning that the tones may sound separate. Preset names identify starting points for listening. They do not predict a health or cognitive effect.
 
-The literature on binaural beats is genuinely mixed, and Drift is built to be honest about that. The notable choices, with the reasoning:
+The carrier and warning settings draw on work on binaural beats by Licklider (1950), Perrott and Nelson (1969), Grose (2012), Ross and Tremblay (2020) and Garcia-Argibay (2023).
 
-- **~400 Hz default carrier.** The classic literature (Licklider 1950; Ross & Tremblay 2020) finds the beat clearest across the widest beat-rate range around 400 to 500 Hz. Honest caveat: lower carriers are not worse for beat salience (Grose 2012 found 150 to 300 Hz produce stronger beats), so 400 Hz is chosen for comfort and broad compatibility, and advanced mode opens the carrier down to 80 Hz.
-- **Beat capped at 40 Hz, soft warning from ~30 Hz.** Above the fusion limit the two tones are heard as separate pitches instead of one beat. Peer-reviewed sources put that limit near 30 Hz (Perrott & Nelson 1969; Garcia-Argibay 2023); the commonly cited 35 Hz traces to Oster's 1973 non-peer-reviewed article. The slider still reaches 40 Hz for the gamma setting people ask for, but warns past 30.
-- **Presets are research-aligned, not efficacy claims.** Delta 2 Hz; theta 6 Hz on a 250 Hz carrier (a small EEG study on meditative states); alpha 10 Hz (one study reported reduced stress, though the authors call it exploratory); Schumann 7.83 Hz; beta 16 Hz; gamma 40 Hz. The 40 Hz "working memory" config is included because people look for it, but the closest matched controlled study found no memory benefit, so the copy does not claim one.
-- **Pink noise** is optional ambience some protocols pair with the tones. It is a comfort and masking choice, not an efficacy claim, and is generated locally as a decorrelated-stereo, DC-removed, seam-folded loop so it neither clicks nor clips.
-- **Headphones are required.** On speakers the two tones mix in the air and the binaural effect collapses.
+## Testing and hosting
 
-The in-app About note and the `/accessibility` page carry the same honesty: real for some uses, unproven for many, never a medical claim.
+The tests check stereo noise buffers at two sample rates. Use `npm run preview` to inspect a production build. On a static host, route client-side paths to `index.html`.
 
-## Contributing
+## Reporting an issue
 
-Please include reproducible steps and the browser version in issue reports. Use fictional examples and leave out contact details, credentials, private logs and local file paths.
+Include your browser, output device, preset and timer setting. For audio issues, describe what you hear in each channel and whether it happens during playback or at a transition.
 
 ## License
 
